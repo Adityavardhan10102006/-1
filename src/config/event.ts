@@ -1,6 +1,6 @@
 export const EVENT_CONFIG = {
   eventName: "THE C-SUITE",
-  tagline: "THINK LIKE A CEO. COMPETE LIKE A CORPORATION.",
+  tagline: "Where every move makes or breaks a business.",
   subtitle:
     "A two-day inter-college business simulation where strategy meets competition.",
   organiser: "GWD Community",
@@ -17,6 +17,7 @@ export const EVENT_CONFIG = {
 
   pricing: {
     perParticipant: 299,
+    fullTeamTotal: 1196,
     currencySymbol: "₹",
     maxTeamSize: 4,
   },
@@ -28,19 +29,16 @@ export const EVENT_CONFIG = {
   },
 
   payment: {
-    upiIdPlaceholder: "OFFICIAL_UPI_ID_TO_BE_PROVIDED@upi",
-    recipientNamePlaceholder: "GWD Community, VJIT (To be confirmed)",
+    upiIdPlaceholder: "Official UPI ID will be updated here once supplied",
+    recipientNamePlaceholder: "GWD Community, VJIT (Official recipient to be confirmed)",
     qrImagePath: null as string | null,
     maxScreenshotSizeMB: 5,
     allowedMimeTypes: ["image/jpeg", "image/jpg", "image/png", "application/pdf"],
   },
 
   contact: {
-    emailPlaceholder: "csuite.gwd@vjit-placeholder.org",
-    phonePlaceholder: "+91 [ORGANISER CONTACT TO BE PROVIDED]",
-    socials: {
-      instagram: "#instagram-placeholder",
-      linkedin: "#linkedin-placeholder",
-    },
+    notice: "Contact details will be announced shortly.",
+    officialEmail: null as string | null,
+    officialPhone: null as string | null,
   },
 } as const;

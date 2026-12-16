@@ -1,4 +1,9 @@
-import { loadMockDb, resetMockDb, saveMockDb } from "@/services/mock-store";
+import {
+  clearMockDb,
+  loadDemoSeedIntoMockDb,
+  loadMockDb,
+  saveMockDb,
+} from "@/services/mock-store";
 import type {
   ParticipantDocument,
   PaymentDocument,
@@ -79,14 +84,19 @@ export const adminService = {
       if (pay.registrationId === registrationId) {
         pay.paymentStatus = action;
         pay.verifiedAt = now;
-        pay.rejectionReason = action === "Approved" ? null : reason?.trim() || null;
+        pay.rejectionReason =
+          action === "Approved" ? null : reason?.trim() || null;
       }
     }
 
     saveMockDb(db);
   },
 
-  async resetDemoData(): Promise<void> {
-    resetMockDb();
+  async loadDemoData(): Promise<void> {
+    loadDemoSeedIntoMockDb();
+  },
+
+  async clearAllData(): Promise<void> {
+    clearMockDb();
   },
 };

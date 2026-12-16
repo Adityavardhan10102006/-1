@@ -69,11 +69,9 @@ export default function StatusPage() {
               CHECK YOUR STATUS.
             </h1>
             <p className="text-sm text-[#777777]">
-              Enter your Registration ID along with your registered Email ID or
-              Roll Number to verify and view your status. (Demo:{" "}
-              <code className="font-mono text-[#111111]">CSUITE-2027-0001</code>{" "}
-              +{" "}
-              <code className="font-mono text-[#111111]">24911A0501</code>)
+              Enter your Personal Registration ID along with your registered
+              Email ID or Roll Number to verify your identity and view your
+              registration and payment status.
             </p>
           </div>
 

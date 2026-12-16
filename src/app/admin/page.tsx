@@ -191,20 +191,30 @@ export default function AdminDashboardPreviewPage() {
           </nav>
         </div>
 
-        <div className="hidden lg:block space-y-3 pt-6 border-t border-[#E5E5E5]">
+        <div className="hidden lg:block space-y-2.5 pt-6 border-t border-[#E5E5E5]">
           <button
             type="button"
             onClick={async () => {
-              await adminService.resetDemoData();
+              await adminService.loadDemoData();
+              await loadData();
+            }}
+            className="w-full border border-[#E5E5E5] bg-[#FFFFFF] py-2 text-[11px] font-semibold uppercase tracking-wider text-[#111111] hover:border-[#C8102E] hover:text-[#C8102E] transition"
+          >
+            Load Demo Data
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              await adminService.clearAllData();
               await loadData();
             }}
             className="w-full border border-[#E5E5E5] bg-[#FFFFFF] py-2 text-[11px] font-semibold uppercase tracking-wider text-[#777777] hover:text-[#C8102E] hover:border-[#C8102E] transition"
           >
-            Reset Demo Data
+            Clear All Data
           </button>
           <Link
             href="/"
-            className="block text-center text-xs font-semibold text-[#111111] hover:text-[#C8102E]"
+            className="block text-center text-xs font-semibold text-[#111111] hover:text-[#C8102E] pt-1"
           >
             ← Back to Website
           </Link>
@@ -223,7 +233,8 @@ export default function AdminDashboardPreviewPage() {
                 : tab}
             </h1>
             <p className="text-xs text-[#777777] mt-1">
-              Simulated Admin UI Preview (MongoDB integration ready)
+              Frontend Prototype — Simulated Local Data (No live database or
+              real authentication)
             </p>
           </div>
 
@@ -292,6 +303,13 @@ export default function AdminDashboardPreviewPage() {
                 {actionMsg}
               </div>
             )}
+
+            {data.payments.length === 0 ? (
+              <div className="border border-[#E5E5E5] bg-[#F7F7F7] p-10 text-center text-sm text-[#777777]">
+                No payment submissions yet. Register and submit a ₹299 payment
+                proof, or click &ldquo;Load Demo Data&rdquo; in the sidebar.
+              </div>
+            ) : null}
 
             {data.payments.map((pay) => {
               const p = participantMap.get(pay.registrationId);
@@ -454,7 +472,17 @@ export default function AdminDashboardPreviewPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E5E5]">
-                  {filteredParticipants.map((p) => (
+                  {filteredParticipants.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="px-4 py-10 text-center text-sm text-[#777777]"
+                      >
+                        No participants found.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredParticipants.map((p) => (
                     <tr key={p.registrationId} className="hover:bg-[#F7F7F7]">
                       <td className="px-4 py-3.5 font-mono font-semibold">
                         {p.registrationId}
@@ -472,7 +500,7 @@ export default function AdminDashboardPreviewPage() {
                         <StatusBadge status={p.paymentStatus} />
                       </td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
@@ -482,6 +510,11 @@ export default function AdminDashboardPreviewPage() {
         {/* TEAMS */}
         {tab === "teams" && data && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {data.teams.length === 0 ? (
+              <div className="md:col-span-2 border border-[#E5E5E5] bg-[#F7F7F7] p-10 text-center text-sm text-[#777777]">
+                No teams registered yet.
+              </div>
+            ) : null}
             {data.teams.map((t) => {
               const members = t.memberRegistrationIds
                 .map((id) => participantMap.get(id))

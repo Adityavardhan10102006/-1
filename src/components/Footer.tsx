@@ -47,12 +47,12 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/#schedule" className="hover:text-[#C8102E] transition">
-                  04 / Schedule
+                  04 / Two Days
                 </Link>
               </li>
               <li>
                 <Link href="/#prizes" className="hover:text-[#C8102E] transition">
-                  05 / Prize Pool
+                  05 / Prizes
                 </Link>
               </li>
               <li>
@@ -82,24 +82,22 @@ export function Footer() {
                 {EVENT_CONFIG.organiser} — {EVENT_CONFIG.institution}
               </p>
               <p>Venue: {EVENT_CONFIG.venue}</p>
-              <p>Email: {EVENT_CONFIG.contact.emailPlaceholder}</p>
-              <p>Phone: {EVENT_CONFIG.contact.phonePlaceholder}</p>
+              {EVENT_CONFIG.contact.officialEmail && (
+                <p>Email: {EVENT_CONFIG.contact.officialEmail}</p>
+              )}
+              {EVENT_CONFIG.contact.officialPhone && (
+                <p>Phone: {EVENT_CONFIG.contact.officialPhone}</p>
+              )}
+              {!EVENT_CONFIG.contact.officialEmail &&
+                !EVENT_CONFIG.contact.officialPhone && (
+                  <p className="text-xs italic text-[#777777]">
+                    {EVENT_CONFIG.contact.notice}
+                  </p>
+                )}
             </div>
             <div className="flex items-center gap-6 pt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#111111]">
-              <a
-                href={EVENT_CONFIG.contact.socials.instagram}
-                className="hover:text-[#C8102E] transition"
-              >
-                Instagram
-              </a>
-              <a
-                href={EVENT_CONFIG.contact.socials.linkedin}
-                className="hover:text-[#C8102E] transition"
-              >
-                LinkedIn
-              </a>
               <Link href="/admin" className="hover:text-[#C8102E] transition">
-                Admin UI
+                Admin Prototype
               </Link>
             </div>
           </div>

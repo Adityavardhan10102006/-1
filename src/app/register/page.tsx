@@ -145,13 +145,10 @@ export default function RegisterPage() {
 
           {/* Prototype Notice */}
           <div className="mb-8 border border-[#E5E5E5] bg-[#F7F7F7] px-4 py-3 text-xs text-[#777777]">
-            <strong className="text-[#111111]">Frontend Prototype Mode:</strong>{" "}
-            Registrations are simulated locally in your browser (demo team{" "}
-            <code className="font-mono font-bold text-[#C8102E]">
-              GWD-TEAM-X7K92
-            </code>{" "}
-            starts at 2/4 members). MongoDB integration will persist records in
-            production.
+            <strong className="text-[#111111]">Frontend Prototype:</strong>{" "}
+            Registrations are simulated locally in your browser for
+            demonstration purposes and are not permanently stored in a remote
+            database yet.
           </div>
 
           {error && (
