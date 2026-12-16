@@ -182,7 +182,9 @@ function PaymentContent() {
                 ₹{EVENT_CONFIG.pricing.perParticipant}
               </p>
               <p className="text-xs text-[#777777] mt-1">
-                Individual registration fee
+                Individual registration fee (₹
+                {EVENT_CONFIG.pricing.fullTeamTotal.toLocaleString("en-IN")} for
+                a complete four-person team)
               </p>
             </div>
 
