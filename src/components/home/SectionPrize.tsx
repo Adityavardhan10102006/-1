@@ -28,7 +28,7 @@ export function SectionPrize() {
             <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#777777]">
               PRIZE POOL
             </p>
-            <div className="font-display text-[4.25rem] sm:text-[7rem] lg:text-[9rem] font-bold leading-none tracking-[-0.04em] text-[#111111]">
+            <div className="font-display text-6xl sm:text-7xl lg:text-8xl font-bold leading-none tracking-[-0.035em] text-[#111111]">
               {EVENT_CONFIG.prizePool.amountDisplay}
               <span className="text-[#C8102E]">.</span>
             </div>

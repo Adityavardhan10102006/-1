@@ -29,7 +29,7 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.08 }}
-              className="font-display text-[3.5rem] sm:text-[5.5rem] lg:text-[7rem] font-bold uppercase leading-[0.9] tracking-[-0.04em] text-[#111111]"
+              className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase leading-[0.94] tracking-[-0.035em] text-[#111111]"
             >
               THE
               <br />
@@ -79,7 +79,7 @@ export function HeroSection() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="lg:col-span-5"
+            className="lg:col-span-5 rounded-sm border border-[#E5E5E5] bg-[#FAFAFA] p-4 shadow-[0_12px_36px_rgba(17,17,17,0.04)]"
           >
             <Boardroom3D />
           </motion.div>

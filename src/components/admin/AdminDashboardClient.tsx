@@ -37,6 +37,12 @@ export function AdminDashboardClient() {
   const [editingRegId, setEditingRegId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [confirmModal, setConfirmModal] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
 
   const [upiId, setUpiId] = useState("");
   const [recipientName, setRecipientName] = useState("");
@@ -226,10 +232,18 @@ export function AdminDashboardClient() {
           </button>
           <button
             type="button"
-            onClick={async () => {
-              await adminService.clearAllData();
-              await loadData();
-            }}
+            onClick={() =>
+              setConfirmModal({
+                title: "Clear All Simulated Data?",
+                message:
+                  "This removes all simulated participants, teams, and payment records from local browser storage.",
+                confirmLabel: "Clear Data",
+                onConfirm: async () => {
+                  await adminService.clearAllData();
+                  await loadData();
+                },
+              })
+            }
             className="w-full border border-[#E5E5E5] bg-[#FFFFFF] py-2 text-[11px] font-semibold uppercase tracking-wider text-[#777777] hover:text-[#C8102E] hover:border-[#C8102E] transition"
           >
             Clear All Data
@@ -396,7 +410,18 @@ export function AdminDashboardClient() {
                   <div className="lg:col-span-3 space-y-2.5">
                     <button
                       type="button"
-                      onClick={() => handleVerify(pay.registrationId, "Approved")}
+                      onClick={() =>
+                        setConfirmModal({
+                          title: `Approve Payment for ${pay.registrationId}?`,
+                          message: `Confirm that you have verified UTR ${pay.transactionReference} (${formatCurrency(
+                            pay.amount
+                          )}) in the receiving UPI account.`,
+                          confirmLabel: "Confirm Approval",
+                          onConfirm: async () => {
+                            await handleVerify(pay.registrationId, "Approved");
+                          },
+                        })
+                      }
                       className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
                     >
                       <CheckCircle2 className="h-4 w-4" />
@@ -662,6 +687,44 @@ export function AdminDashboardClient() {
           </div>
         )}
       </main>
+
+      {/* Confirmation Modal */}
+      {confirmModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="w-full max-w-md border border-[#E5E5E5] bg-[#FFFFFF] p-6 space-y-4 shadow-xl">
+            <h2 className="font-display text-lg font-bold text-[#111111]">
+              {confirmModal.title}
+            </h2>
+            <p className="text-sm text-[#777777] leading-relaxed">
+              {confirmModal.message}
+            </p>
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="border border-[#E5E5E5] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#111111] hover:border-[#111111]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const fn = confirmModal.onConfirm;
+                  setConfirmModal(null);
+                  await fn();
+                }}
+                className="bg-[#C8102E] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#A50E26]"
+              >
+                {confirmModal.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

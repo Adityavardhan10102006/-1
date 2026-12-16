@@ -143,6 +143,44 @@ export default function RegisterPage() {
             </p>
           </div>
 
+          {/* Step Progress Indicator */}
+          <div className="mb-8 grid grid-cols-3 border border-[#E5E5E5] bg-[#FFFFFF]">
+            {[
+              {
+                id: 1,
+                label: "01 / Team Mode",
+                active: !result && (mode === "create" || !validatedTeam),
+                done: Boolean(result) || (mode === "join" && Boolean(validatedTeam)),
+              },
+              {
+                id: 2,
+                label: "02 / Your Details",
+                active: !result && (mode === "create" || Boolean(validatedTeam)),
+                done: Boolean(result),
+              },
+              {
+                id: 3,
+                label: "03 / IDs & Payment",
+                active: Boolean(result),
+                done: false,
+              },
+            ].map((s) => (
+              <div
+                key={s.id}
+                className={cn(
+                  "px-3 py-3 text-center font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] border-r last:border-r-0 border-[#E5E5E5] transition-colors",
+                  s.active
+                    ? "bg-[#C8102E] text-white"
+                    : s.done
+                    ? "bg-[#F7F7F7] text-[#111111]"
+                    : "text-[#777777]"
+                )}
+              >
+                {s.label}
+              </div>
+            ))}
+          </div>
+
           {/* Prototype Notice */}
           <div className="mb-8 border border-[#E5E5E5] bg-[#F7F7F7] px-4 py-3 text-xs text-[#777777]">
             <strong className="text-[#111111]">Frontend Prototype:</strong>{" "}
