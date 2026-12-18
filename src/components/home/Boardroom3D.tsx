@@ -18,7 +18,7 @@ export function Boardroom3D({
   activeChair?: number;
   onSelectChair?: (id: number) => void;
 }) {
-  const [tilt, setTilt] = useState({ x: 16, y: -8 });
+  const [tilt, setTilt] = useState({ x: 18, y: -8 });
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -41,18 +41,18 @@ export function Boardroom3D({
   };
 
   const handleMouseLeave = () => {
-    setTilt({ x: 16, y: -8 });
+    setTilt({ x: 18, y: -8 });
   };
 
   if (reducedMotion) {
     return (
-      <div className="border border-[#E5E5E5] bg-[#F7F7F7] p-8 flex flex-col items-center justify-center text-center space-y-4">
-        <div className="h-32 w-32 rounded-full border-2 border-[#C8102E] bg-[#FFFFFF] flex items-center justify-center">
-          <span className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#111111]">
+      <div className="border border-white/10 bg-[#141418] p-8 flex flex-col items-center justify-center text-center space-y-4">
+        <div className="h-32 w-32 rounded-full border-2 border-[#C8102E] bg-[#09090B] flex items-center justify-center">
+          <span className="font-display text-xs font-bold uppercase tracking-[0.2em] text-white">
             5 CHAIRS
           </span>
         </div>
-        <p className="text-xs uppercase tracking-[0.18em] text-[#777777]">
+        <p className="text-xs uppercase tracking-[0.18em] text-white/60">
           Virtual Boardroom • 6 Live Rounds
         </p>
       </div>
@@ -69,9 +69,19 @@ export function Boardroom3D({
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative h-[330px] sm:h-[380px] w-full flex items-center justify-center select-none"
+      className="relative h-[320px] sm:h-[360px] w-full flex items-center justify-center select-none"
       style={{ perspective: "1100px" }}
     >
+      {/* Subtle crimson stage glow behind table */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute h-56 w-56 rounded-full blur-3xl opacity-35"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(200,16,46,0.55) 0%, rgba(9,9,11,0) 70%)",
+        }}
+      />
+
       <motion.div
         animate={{
           rotateX: tilt.x,
@@ -81,7 +91,7 @@ export function Boardroom3D({
         style={{ transformStyle: "preserve-3d" }}
         className="relative h-72 w-72 flex items-center justify-center"
       >
-        {/* Outer Dashed Orbit Ring */}
+        {/* Outer Orbit Ring */}
         <svg
           className="pointer-events-none absolute inset-0 h-72 w-72"
           viewBox="0 0 288 288"
@@ -92,7 +102,7 @@ export function Boardroom3D({
             cy="144"
             r="134"
             fill="none"
-            stroke="#E5E5E5"
+            stroke="rgba(255,255,255,0.12)"
             strokeWidth="1"
             strokeDasharray="4 6"
           />
@@ -101,41 +111,40 @@ export function Boardroom3D({
             cy="144"
             r="116"
             fill="none"
-            stroke="#111111"
-            strokeOpacity="0.08"
+            stroke="rgba(255,255,255,0.08)"
             strokeWidth="1"
           />
-          {/* Active Chair Signal Beam to Center */}
+          {/* Active Chair Signal Beam */}
           <line
             x1="144"
             y1="144"
             x2={activeLineX}
             y2={activeLineY}
             stroke="#C8102E"
-            strokeWidth="1.5"
+            strokeWidth="2"
             strokeDasharray="3 3"
           />
         </svg>
 
         {/* Circular Executive Table */}
         <div
-          className="relative h-44 w-44 sm:h-48 sm:w-48 rounded-full border-2 border-[#111111] bg-[#FFFFFF] shadow-[0_24px_48px_rgba(17,17,17,0.09)] flex items-center justify-center"
+          className="relative h-44 w-44 sm:h-48 sm:w-48 rounded-full border-2 border-white/25 bg-[#121217] shadow-[0_24px_60px_rgba(0,0,0,0.65)] flex items-center justify-center"
           style={{ transform: "translateZ(12px)" }}
         >
-          <div className="h-28 w-28 sm:h-32 sm:w-32 rounded-full border border-[#E5E5E5] bg-[#F7F7F7] flex flex-col items-center justify-center text-center p-3">
+          <div className="h-28 w-28 sm:h-32 sm:w-32 rounded-full border border-white/15 bg-[#09090B] flex flex-col items-center justify-center text-center p-3">
             <span className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-[#C8102E]">
               {activeChairObj.metric}
             </span>
-            <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-tight text-[#111111] mt-0.5">
+            <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-tight text-white mt-0.5">
               THE C-SUITE
             </span>
-            <span className="font-mono text-[9px] text-[#777777] mt-0.5">
+            <span className="font-mono text-[9px] text-white/55 mt-0.5">
               6 Live Rounds
             </span>
           </div>
         </div>
 
-        {/* 5 Executive Chairs around the Circular Table */}
+        {/* 5 Executive Chairs */}
         {BOARDROOM_CHAIRS.map((chair) => {
           const rad = (chair.angle * Math.PI) / 180;
           const radius = 122;
@@ -150,7 +159,7 @@ export function Boardroom3D({
               onClick={() => onSelectChair?.(chair.id)}
               style={{
                 transform: `translate3d(${x}px, ${y}px, ${
-                  isActive ? 32 : 16
+                  isActive ? 34 : 16
                 }px)`,
               }}
               className={`absolute flex flex-col items-center justify-center transition-all duration-300 ${
@@ -161,17 +170,17 @@ export function Boardroom3D({
               <div
                 className={`h-9 w-9 sm:h-10 sm:w-10 rounded-full border-2 flex items-center justify-center font-mono text-[10px] font-bold transition-all duration-300 ${
                   isActive
-                    ? "border-[#C8102E] bg-[#C8102E] text-white shadow-[0_6px_18px_rgba(200,16,46,0.35)] scale-110"
-                    : "border-[#111111] bg-[#FFFFFF] text-[#111111] hover:border-[#C8102E] hover:text-[#C8102E]"
+                    ? "border-[#C8102E] bg-[#C8102E] text-white shadow-[0_0_24px_rgba(200,16,46,0.7)] scale-110"
+                    : "border-white/30 bg-[#141418] text-white/85 hover:border-[#C8102E] hover:text-white"
                 }`}
               >
                 0{chair.id}
               </div>
               <span
-                className={`mt-1.5 px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-[#FFFFFF]/95 border transition-colors ${
+                className={`mt-1.5 px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider border backdrop-blur-sm transition-colors ${
                   isActive
-                    ? "border-[#C8102E] text-[#C8102E]"
-                    : "border-[#E5E5E5] text-[#777777]"
+                    ? "border-[#C8102E] bg-[#C8102E]/20 text-white"
+                    : "border-white/15 bg-[#09090B]/90 text-white/65"
                 }`}
               >
                 {chair.label}

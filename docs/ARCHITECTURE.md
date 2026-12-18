@@ -1,16 +1,22 @@
 # System Architecture — THE C-SUITE
 
-## 1. Frontend Service Layer & Future MongoDB Integration
+## 1. Frontend Service Layer, Auth Routes & Future MongoDB Integration
 
 ```mermaid
 flowchart LR
-    UI["Next.js Pages (/register, /payment, /team, /status, /admin)"] --> SVC["Service Layer (src/services/*)"]
+    UI["Next.js Pages (/, /register, /payment, /team, /status, /admin)"] --> SVC["Service Layer (src/services/*)"]
+    UI --> AUTH["Admin Auth API (/api/admin/auth/*)"]
     SVC -->|"Current Prototype"| MOCK["mock-store.ts (localStorage)"]
     SVC -.->|"Future Production Swap"| API["Next.js API Routes (/api/*)"]
     API -.->|"Mongoose ODM"| MDB["MongoDB Collections"]
 ```
 
-## 2. Team Reference ID Registration Flow
+## 2. UI Component Architecture
+- `src/components/ui/`: Reusable 21st.dev-inspired primitives (`InteractiveGrid`, `SpotlightCard`, `Marquee`, `ScrollProgress`, `ShimmerBadge`, `FloatingCtaDock`).
+- `src/components/home/`: Landing page sections (`HeroSection`, `Boardroom3D`, `SectionExperience`, `SectionCompetition`, `SectionEvent`, `SectionSchedule`, `SectionPrize`, `SectionJoin`, `FaqSection`).
+- `src/components/admin/`: Server-authenticated admin portal (`AdminDashboardClient`, `AdminLoginForm`, `AdminSetupRequired`).
+
+## 3. Team Reference ID Registration Flow
 
 ```mermaid
 sequenceDiagram

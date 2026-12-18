@@ -44,19 +44,19 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="bg-[#FFFFFF] py-24 sm:py-32">
+    <section id="faq" className="bg-[#0C0C0F] text-white py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-4 space-y-3">
             <span className="text-xs font-mono font-bold uppercase tracking-[0.24em] text-[#C8102E]">
               07 — FAQ AND CONTACT
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#111111]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white">
               FREQUENTLY ASKED.
             </h2>
           </div>
 
-          <div className="lg:col-span-8 divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
+          <div className="lg:col-span-8 divide-y divide-white/10 border-t border-b border-white/10">
             {FAQS.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
@@ -66,13 +66,13 @@ export function FaqSection() {
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-6 py-6 text-left group"
                   >
-                    <span className="font-display text-base sm:text-lg font-semibold text-[#111111] group-hover:text-[#C8102E] transition">
+                    <span className="font-display text-base sm:text-lg font-semibold text-white group-hover:text-[#C8102E] transition">
                       {item.q}
                     </span>
                     {isOpen ? (
                       <Minus className="h-4 w-4 shrink-0 text-[#C8102E]" />
                     ) : (
-                      <Plus className="h-4 w-4 shrink-0 text-[#777777] group-hover:text-[#C8102E] transition" />
+                      <Plus className="h-4 w-4 shrink-0 text-white/50 group-hover:text-[#C8102E] transition" />
                     )}
                   </button>
                   <AnimatePresence initial={false}>
@@ -84,7 +84,7 @@ export function FaqSection() {
                         transition={{ duration: 0.24, ease: "easeInOut" }}
                         className="overflow-hidden"
                       >
-                        <div className="pb-6 pr-8 text-sm sm:text-base leading-relaxed text-[#777777]">
+                        <div className="pb-6 pr-8 text-sm sm:text-base leading-relaxed text-white/65">
                           {item.a}
                         </div>
                       </motion.div>

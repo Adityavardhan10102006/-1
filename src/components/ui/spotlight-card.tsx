@@ -5,13 +5,15 @@ import { cn } from "@/lib/utils";
 
 interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   spotlightColor?: string;
+  variant?: "dark" | "light";
   children: React.ReactNode;
 }
 
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = "rgba(200, 16, 46, 0.075)",
+  spotlightColor = "rgba(200, 16, 46, 0.14)",
+  variant = "dark",
   ...props
 }: SpotlightCardProps) {
   const divRef = useRef<HTMLDivElement>(null);
@@ -34,7 +36,10 @@ export function SpotlightCard({
       onMouseEnter={() => setOpacity(1)}
       onMouseLeave={() => setOpacity(0)}
       className={cn(
-        "relative overflow-hidden border border-[#E5E5E5] bg-[#FFFFFF] transition-colors duration-300 hover:border-[#111111]/30",
+        "relative overflow-hidden border transition-colors duration-300",
+        variant === "dark"
+          ? "border-white/10 bg-[#111114] hover:border-[#C8102E]/45"
+          : "border-[#E5E5E5] bg-[#FFFFFF] hover:border-[#111111]/30",
         className
       )}
       {...props}
@@ -44,7 +49,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
           opacity,
-          background: `radial-gradient(520px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 45%)`,
+          background: `radial-gradient(520px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 48%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>

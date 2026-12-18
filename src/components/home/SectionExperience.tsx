@@ -2,116 +2,149 @@
 
 import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { SlidersHorizontal, Box } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Boardroom3D } from "@/components/home/Boardroom3D";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 
-const CHAIR_DECISIONS = [
+type LeverKey = "price" | "production" | "marketing" | "research" | "loans";
+
+const LEVERS: {
+  key: LeverKey;
+  label: string;
+  headline: string;
+  subtext: string;
+}[] = [
   {
-    id: 1,
-    num: "01",
-    name: "Production",
-    question: "How many do you make?",
-    detail:
-      "Plan your production volume and allocate operational resources carefully. Over-producing ties up capital; under-producing leaves demand unfulfilled.",
+    key: "price",
+    label: "Price",
+    headline: "What do you charge?",
+    subtext:
+      "Raise your price for higher unit margin, or undercut rivals to capture market share in a shared virtual market.",
   },
   {
-    id: 2,
-    num: "02",
-    name: "Pricing",
-    question: "What do you charge?",
-    detail:
-      "Set competitive prices in a shared virtual market where rival corporations react every round. Balance unit margin with customer demand.",
+    key: "production",
+    label: "Production",
+    headline: "How many do you make?",
+    subtext:
+      "Scale output to meet demand. Over-producing ties up working capital; under-producing leaves revenue on the table.",
   },
   {
-    id: 3,
-    num: "03",
-    name: "Loans",
-    question: "How much do you borrow?",
-    detail:
-      "Make financial decisions including corporate loans and liquidity management to fund expansion without jeopardising solvency.",
+    key: "marketing",
+    label: "Marketing",
+    headline: "How do you grow?",
+    subtext:
+      "Deploy brand and acquisition spend to win customer mindshare ahead of 50+ competing teams.",
   },
   {
-    id: 4,
-    num: "04",
-    name: "Research",
-    question: "Where do you invest?",
-    detail:
-      "Invest in research to elevate product competitiveness and build a lasting strategic edge across the simulation.",
+    key: "research",
+    label: "Research",
+    headline: "What do you build next?",
+    subtext:
+      "Spend today and you may own tomorrow's best product. Or you may just be short of cash.",
   },
   {
-    id: 5,
-    num: "05",
-    name: "Marketing",
-    question: "How do you grow?",
-    detail:
-      "Deploy strategic marketing budgets to win customer mindshare and expand market share against competing teams.",
+    key: "loans",
+    label: "Loans",
+    headline: "How much do you borrow?",
+    subtext:
+      "Use corporate debt to fund aggressive expansion without letting interest obligations break your solvency.",
   },
 ];
 
+function formatINR(amount: number): string {
+  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+}
+
 export function SectionExperience() {
-  const [activeId, setActiveId] = useState(1);
-  const [panelMode, setPanelMode] = useState<"boardroom" | "simulator">(
-    "boardroom"
-  );
+  const [activeLever, setActiveLever] = useState<LeverKey>("research");
+  const [round, setRound] = useState(1);
 
-  // Live Strategy Sandbox state
-  const [production, setProduction] = useState(1200);
-  const [price, setPrice] = useState(420);
-  const [loan, setLoan] = useState(150000);
-  const [research, setResearch] = useState(65000);
-  const [marketing, setMarketing] = useState(80000);
+  const [price, setPrice] = useState(1240);
+  const [production, setProduction] = useState(18000);
+  const [marketing, setMarketing] = useState(1400000);
+  const [research, setResearch] = useState(1900000);
+  const [loans, setLoans] = useState(0);
 
-  const simMetrics = useMemo(() => {
-    const demandIndex =
-      Math.max(0.25, 1.45 - (price - 250) / 550) *
-      (1 + research / 260000 + marketing / 220000);
-    const unitsSold = Math.min(production, Math.round(900 * demandIndex));
+  const sim = useMemo(() => {
+    const demandMultiplier =
+      Math.max(0.35, 1.55 - (price - 800) / 1400) *
+      (1 + research / 4500000 + marketing / 4000000);
+    const unitsSold = Math.min(production, Math.round(13500 * demandMultiplier));
     const revenue = unitsSold * price;
-    const unitCost = Math.max(120, 215 - research / 2400);
-    const productionCost = production * unitCost;
-    const interest = Math.round(loan * 0.08);
-    const netProfit =
-      revenue - productionCost - research - marketing - interest;
-    const marginPct = revenue > 0 ? Math.round((netProfit / revenue) * 100) : 0;
-    const marketShare = Math.min(
-      34,
-      Math.max(4, Math.round((unitsSold / 2200) * 24))
+    const unitCost = Math.max(420, 740 - research / 12000);
+    const prodCost = production * unitCost;
+    const interest = loans * 0.08;
+    const roundProfit = revenue - prodCost - marketing - research - interest;
+    const cash = Math.max(
+      1200000,
+      10000000 + loans + roundProfit * (round * 0.45) - research - marketing
     );
-    const solvency =
-      loan > 350000 && netProfit < 0
-        ? "High Leverage Risk"
-        : netProfit >= 0
-          ? "Healthy Liquidity"
-          : "Cash Burn Alert";
 
-    return {
-      unitsSold,
-      revenue,
-      netProfit,
-      marginPct,
-      marketShare,
-      solvency,
-    };
-  }, [production, price, loan, research, marketing]);
+    const score =
+      (cash / 100000) * 0.45 + (unitsSold / 500) * 0.35 + (research / 100000) * 0.2;
+    const rank = Math.max(1, Math.min(50, Math.round(52 - score * 0.65)));
 
-  const current =
-    CHAIR_DECISIONS.find((d) => d.id === activeId) ?? CHAIR_DECISIONS[0];
+    // Generate 22 rival trajectories + 1 glowing user trajectory (6 rounds)
+    const rivals = Array.from({ length: 22 }, (_, i) => {
+      const seed = ((i * 37) % 19) - 9;
+      const points = Array.from({ length: 6 }, (__, r) => {
+        const y = 50 + Math.sin(i * 1.3 + r * 0.7) * (12 + r * 3.5) + seed * (r * 0.35);
+        return {
+          x: 10 + r * 56,
+          y: Math.max(12, Math.min(108, y)),
+        };
+      });
+      return points;
+    });
+
+    const userPoints = Array.from({ length: 6 }, (_, r) => {
+      const progress = r / 5;
+      const targetY = Math.max(14, Math.min(104, 18 + (rank / 50) * 78));
+      const y = 60 + (targetY - 60) * progress - (r === round - 1 ? 4 : 0);
+      return {
+        x: 10 + r * 56,
+        y: Math.max(12, Math.min(108, y)),
+      };
+    });
+
+    return { cash, rank, unitsSold, roundProfit, rivals, userPoints };
+  }, [price, production, marketing, research, loans, round]);
+
+  const currentLever =
+    LEVERS.find((l) => l.key === activeLever) ?? LEVERS[3];
+
+  const handleReset = () => {
+    setRound(1);
+    setPrice(1240);
+    setProduction(18000);
+    setMarketing(1400000);
+    setResearch(1900000);
+    setLoans(0);
+  };
 
   return (
     <section
       id="experience"
-      className="bg-[#F7F7F7] py-24 sm:py-32 border-b border-[#E5E5E5]"
+      className="bg-[#0C0C0F] text-white py-24 sm:py-32 border-b border-white/10 relative overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end pb-14 border-b border-[#E5E5E5]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[420px] w-[780px] rounded-full opacity-20 blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(200,16,46,0.45) 0%, rgba(12,12,15,0) 70%)",
+        }}
+      />
+
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 relative z-10 space-y-14">
+        {/* Editorial Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-b border-white/10 pb-12">
           <div className="lg:col-span-4 space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-[0.24em] text-[#C8102E]">
-              02 — THE C-SUITE EXPERIENCE
+              01 — OPENING CAPITAL &amp; LIVE HUD
             </span>
-            <p className="text-xs uppercase tracking-[0.18em] text-[#777777]">
-              Interconnected Business Decision Areas
+            <p className="text-xs font-mono uppercase tracking-[0.18em] text-white/50">
+              ₹1,00,00,000 Virtual Cash • 5 Levers
             </p>
           </div>
           <div className="lg:col-span-8 space-y-3">
@@ -120,285 +153,296 @@ export function SectionExperience() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.55 }}
-              className="font-display text-4xl sm:text-6xl font-bold uppercase tracking-[-0.03em] leading-[0.98] text-[#111111]"
+              className="font-display text-4xl sm:text-6xl font-bold uppercase tracking-[-0.03em] leading-[0.95] text-white"
             >
-              FIVE CHAIRS. FIVE CALLS.
+              YOU SIT DOWN AND RUN A COMPANY.
             </motion.h2>
-            <p className="max-w-2xl text-sm sm:text-base text-[#777777]">
-              Participants make interconnected business decisions across five
-              core areas in a shared virtual market—every call shifts your
-              company&apos;s trajectory.
+            <p className="max-w-2xl text-sm sm:text-base text-white/70">
+              It opens with <span className="text-white font-semibold">₹1 crore (₹1,00,00,000)</span> in virtual cash. From here on, nobody makes the calls but you and your team.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-12 items-start">
-          {/* 5 Interactive Decision Panels */}
-          <div className="lg:col-span-6 divide-y divide-[#E5E5E5] border-b border-[#E5E5E5]">
-            {CHAIR_DECISIONS.map((item) => {
-              const isSelected = item.id === activeId;
-              return (
+        {/* Interactive Executive Laptop HUD */}
+        <SpotlightCard
+          variant="dark"
+          className="rounded-2xl border-white/15 bg-gradient-to-b from-[#161215] to-[#0E0E12] p-5 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.7)]"
+        >
+          {/* Terminal Top Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+            <div className="flex items-center gap-3">
+              <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#111111]">
+                GWD
+              </span>
+              <span className="font-display text-sm font-bold tracking-tight text-white">
+                The C-Suite Terminal
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-xs text-white/70">
+                Round <strong className="text-white">{round}</strong> of 6
+              </span>
+              <div className="flex items-center gap-2">
                 <button
-                  key={item.num}
                   type="button"
-                  onClick={() => {
-                    setActiveId(item.id);
-                    setPanelMode("boardroom");
-                  }}
-                  className={cn(
-                    "w-full py-5 px-3 -mx-3 flex items-center justify-between text-left transition-all",
-                    isSelected
-                      ? "bg-[#FFFFFF] text-[#111111] shadow-[inset_3px_0_0_#C8102E]"
-                      : "text-[#777777] hover:text-[#111111] hover:bg-[#FFFFFF]/60"
-                  )}
+                  onClick={() => setRound((r) => (r < 6 ? r + 1 : 1))}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#A50E26] transition-colors"
                 >
-                  <div className="flex items-baseline gap-5">
-                    <span
-                      className={cn(
-                        "font-mono text-xs font-bold tracking-widest transition-colors",
-                        isSelected ? "text-[#C8102E]" : "text-[#777777]"
-                      )}
-                    >
-                      {item.num}
-                    </span>
-                    <div>
-                      <span className="font-display text-2xl sm:text-3xl font-bold tracking-tight block">
-                        {item.name}
-                      </span>
-                      <span className="text-xs text-[#777777]">
-                        {item.question}
-                      </span>
-                    </div>
-                  </div>
-                  <span
-                    className={cn(
-                      "text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 border",
-                      isSelected
-                        ? "border-[#C8102E] text-[#C8102E] bg-[#FFFFFF]"
-                        : "border-transparent text-[#777777]"
-                    )}
-                  >
-                    {isSelected ? "Active" : "Inspect"}
-                  </span>
+                  <Play className="h-3 w-3" />
+                  {round < 6 ? "Simulate Next Round" : "Replay Round 1"}
                 </button>
-              );
-            })}
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="Reset to ₹1,00,00,000"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-mono text-white/75 hover:text-white hover:border-white/30 transition-colors"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Interactive 3D Boardroom + Live Strategy Sandbox */}
-          <div className="lg:col-span-6">
-            <SpotlightCard className="p-6 sm:p-8 space-y-6">
-              {/* Mode Switcher */}
-              <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4 gap-3 flex-wrap">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#C8102E]">
-                  {panelMode === "boardroom"
-                    ? `CHAIR ${current.num} — ${current.name}`
-                    : "LIVE STRATEGY SANDBOX"}
-                </span>
-
-                <div className="inline-flex border border-[#E5E5E5] bg-[#F7F7F7] p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setPanelMode("boardroom")}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors",
-                      panelMode === "boardroom"
-                        ? "bg-[#111111] text-white"
-                        : "text-[#777777] hover:text-[#111111]"
-                    )}
-                  >
-                    <Box className="h-3 w-3" />
-                    3D Table
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPanelMode("simulator")}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors",
-                      panelMode === "simulator"
-                        ? "bg-[#C8102E] text-white"
-                        : "text-[#777777] hover:text-[#111111]"
-                    )}
-                  >
-                    <SlidersHorizontal className="h-3 w-3" />
-                    Try a Round
-                  </button>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Column: Cash + 5 Interactive Levers */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <p className="text-xs font-mono uppercase tracking-[0.18em] text-white/55">
+                  Your company&apos;s cash
+                </p>
+                <div className="mt-1 font-display text-4xl sm:text-5xl font-bold tracking-tight text-white tabular-nums">
+                  {formatINR(sim.cash)}
                 </div>
               </div>
 
-              {panelMode === "boardroom" ? (
-                <>
-                  <Boardroom3D
-                    activeChair={activeId}
-                    onSelectChair={(id) => setActiveId(id)}
-                  />
-                  <div className="border-t border-[#E5E5E5] pt-5 space-y-2">
-                    <p className="font-display text-lg font-bold text-[#111111]">
-                      {current.question}
-                    </p>
-                    <p className="text-sm leading-relaxed text-[#777777]">
-                      {current.detail}
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <div className="space-y-5">
-                  {/* Live Projected KPIs */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="border border-[#E5E5E5] bg-[#F7F7F7] p-3">
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-[#777777]">
-                        Revenue
-                      </p>
-                      <p className="mt-1 font-display text-base font-bold text-[#111111]">
-                        ₹{(simMetrics.revenue / 100000).toFixed(2)}L
-                      </p>
-                    </div>
-                    <div className="border border-[#E5E5E5] bg-[#F7F7F7] p-3">
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-[#777777]">
-                        Net Profit
-                      </p>
-                      <p
-                        className={cn(
-                          "mt-1 font-display text-base font-bold",
-                          simMetrics.netProfit >= 0
-                            ? "text-emerald-700"
-                            : "text-[#C8102E]"
-                        )}
-                      >
-                        {simMetrics.netProfit >= 0 ? "+" : "-"}₹
-                        {Math.abs(Math.round(simMetrics.netProfit / 1000))}K
-                      </p>
-                    </div>
-                    <div className="border border-[#E5E5E5] bg-[#F7F7F7] p-3">
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-[#777777]">
-                        Market Share
-                      </p>
-                      <p className="mt-1 font-display text-base font-bold text-[#C8102E]">
-                        {simMetrics.marketShare}%
-                      </p>
-                    </div>
-                    <div className="border border-[#E5E5E5] bg-[#F7F7F7] p-3">
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-[#777777]">
-                        Solvency
-                      </p>
-                      <p className="mt-1 font-mono text-[11px] font-bold text-[#111111]">
-                        {simMetrics.solvency}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* 5 Executive Sliders */}
-                  <div className="space-y-3.5 text-xs">
-                    <div>
-                      <div className="flex justify-between font-mono mb-1">
-                        <span className="font-bold text-[#111111]">
-                          01. PRODUCTION
+              {/* 5 Interactive Decision Levers */}
+              <div className="space-y-2.5">
+                {[
+                  {
+                    key: "price" as LeverKey,
+                    label: "Price",
+                    display: `₹${price.toLocaleString("en-IN")}`,
+                    min: 600,
+                    max: 2200,
+                    step: 40,
+                    value: price,
+                    onChange: setPrice,
+                  },
+                  {
+                    key: "production" as LeverKey,
+                    label: "Production",
+                    display: `${production.toLocaleString("en-IN")} units`,
+                    min: 4000,
+                    max: 32000,
+                    step: 1000,
+                    value: production,
+                    onChange: setProduction,
+                  },
+                  {
+                    key: "marketing" as LeverKey,
+                    label: "Marketing",
+                    display: `₹${(marketing / 100000).toFixed(1)} lakh`,
+                    min: 0,
+                    max: 3500000,
+                    step: 100000,
+                    value: marketing,
+                    onChange: setMarketing,
+                  },
+                  {
+                    key: "research" as LeverKey,
+                    label: "Research",
+                    display: `₹${(research / 100000).toFixed(1)} lakh`,
+                    min: 0,
+                    max: 3500000,
+                    step: 100000,
+                    value: research,
+                    onChange: setResearch,
+                  },
+                  {
+                    key: "loans" as LeverKey,
+                    label: "Loans",
+                    display:
+                      loans === 0
+                        ? "Not set"
+                        : `₹${(loans / 100000).toFixed(1)} lakh`,
+                    min: 0,
+                    max: 5000000,
+                    step: 250000,
+                    value: loans,
+                    onChange: setLoans,
+                  },
+                ].map((item) => {
+                  const isActive = activeLever === item.key;
+                  return (
+                    <div
+                      key={item.key}
+                      onClick={() => setActiveLever(item.key)}
+                      className={cn(
+                        "cursor-pointer rounded-xl border p-3.5 transition-all",
+                        isActive
+                          ? "border-[#C8102E] bg-[#C8102E]/20 shadow-[0_0_24px_rgba(200,16,46,0.22)]"
+                          : "border-white/10 bg-white/[0.03] hover:border-white/25"
+                      )}
+                    >
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-display font-bold text-white">
+                          {item.label}
                         </span>
-                        <span className="text-[#C8102E] font-bold">
-                          {production} units
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={400}
-                        max={2500}
-                        step={50}
-                        value={production}
-                        onChange={(e) => setProduction(Number(e.target.value))}
-                        className="w-full accent-[#C8102E] cursor-pointer"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between font-mono mb-1">
-                        <span className="font-bold text-[#111111]">
-                          02. UNIT PRICE
-                        </span>
-                        <span className="text-[#C8102E] font-bold">
-                          ₹{price}
+                        <span
+                          className={cn(
+                            "font-mono text-xs font-semibold",
+                            isActive ? "text-white" : "text-white/75"
+                          )}
+                        >
+                          {item.display}
                         </span>
                       </div>
-                      <input
-                        type="range"
-                        min={250}
-                        max={750}
-                        step={10}
-                        value={price}
-                        onChange={(e) => setPrice(Number(e.target.value))}
-                        className="w-full accent-[#C8102E] cursor-pointer"
-                      />
+                      {isActive && (
+                        <div className="mt-3">
+                          <input
+                            type="range"
+                            min={item.min}
+                            max={item.max}
+                            step={item.step}
+                            value={item.value}
+                            onChange={(e) =>
+                              item.onChange(Number(e.target.value))
+                            }
+                            className="w-full accent-[#C8102E] cursor-pointer"
+                            aria-label={item.label}
+                          />
+                        </div>
+                      )}
                     </div>
+                  );
+                })}
+              </div>
+            </div>
 
-                    <div>
-                      <div className="flex justify-between font-mono mb-1">
-                        <span className="font-bold text-[#111111]">
-                          03. CORPORATE LOAN
-                        </span>
-                        <span className="text-[#C8102E] font-bold">
-                          ₹{(loan / 1000).toFixed(0)}K
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={500000}
-                        step={25000}
-                        value={loan}
-                        onChange={(e) => setLoan(Number(e.target.value))}
-                        className="w-full accent-[#C8102E] cursor-pointer"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between font-mono mb-1">
-                        <span className="font-bold text-[#111111]">
-                          04. R&amp;D INVESTMENT
-                        </span>
-                        <span className="text-[#C8102E] font-bold">
-                          ₹{(research / 1000).toFixed(0)}K
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={200000}
-                        step={5000}
-                        value={research}
-                        onChange={(e) => setResearch(Number(e.target.value))}
-                        className="w-full accent-[#C8102E] cursor-pointer"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between font-mono mb-1">
-                        <span className="font-bold text-[#111111]">
-                          05. MARKETING BUDGET
-                        </span>
-                        <span className="text-[#C8102E] font-bold">
-                          ₹{(marketing / 1000).toFixed(0)}K
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={200000}
-                        step={5000}
-                        value={marketing}
-                        onChange={(e) => setMarketing(Number(e.target.value))}
-                        className="w-full accent-[#C8102E] cursor-pointer"
-                      />
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] text-[#777777] border-t border-[#E5E5E5] pt-3">
-                    Preview model: Demand elasticity, unit cost reduction from
-                    R&amp;D, and loan interest interact every round.
-                  </p>
+            {/* Right Column: Live Market Trajectory Chart + Active Lever Callout */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="rounded-xl border border-white/10 bg-[#0A0A0D] p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-sm font-bold text-white">
+                    The market
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">
+                    <span className="h-2 w-2 rounded-full bg-[#C8102E] animate-pulse" />
+                    Live
+                  </span>
                 </div>
-              )}
-            </SpotlightCard>
+
+                {/* SVG Multi-Company Trajectory Chart */}
+                <div className="relative w-full h-44">
+                  <svg
+                    viewBox="0 0 300 120"
+                    className="w-full h-full overflow-visible"
+                    aria-label="Live market trajectories of 50+ competing teams"
+                  >
+                    {/* Grid lines */}
+                    {[25, 60, 95].map((y) => (
+                      <line
+                        key={y}
+                        x1="0"
+                        y1={y}
+                        x2="300"
+                        y2={y}
+                        stroke="rgba(255,255,255,0.06)"
+                        strokeDasharray="3 4"
+                      />
+                    ))}
+
+                    {/* Rival Company Trajectories */}
+                    {sim.rivals.map((pts, idx) => {
+                      const d = pts
+                        .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`)
+                        .join(" ");
+                      return (
+                        <path
+                          key={idx}
+                          d={d}
+                          fill="none"
+                          stroke="rgba(255,255,255,0.18)"
+                          strokeWidth="1"
+                        />
+                      );
+                    })}
+
+                    {/* User's Glowing Crimson Trajectory */}
+                    <path
+                      d={sim.userPoints
+                        .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`)
+                        .join(" ")}
+                      fill="none"
+                      stroke="#C8102E"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx={sim.userPoints[round - 1]?.x ?? 10}
+                      cy={sim.userPoints[round - 1]?.y ?? 60}
+                      r="5"
+                      fill="#C8102E"
+                      stroke="#FFFFFF"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                </div>
+
+                <div className="flex items-end justify-between border-t border-white/10 pt-4">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-white/50">
+                      Your place
+                    </p>
+                    <p className="font-display text-3xl font-bold text-white mt-0.5 tabular-nums">
+                      {sim.rank}{" "}
+                      <span className="text-sm font-normal text-white/55">
+                        of 50+
+                      </span>
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-white/50">
+                      Round Sales
+                    </p>
+                    <p className="font-mono text-sm font-bold text-white mt-0.5">
+                      {sim.unitsSold.toLocaleString("en-IN")} units
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Active Lever Editorial Callout */}
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 space-y-2">
+                <div className="flex flex-wrap gap-2 pb-2 border-b border-white/10">
+                  {LEVERS.map((l) => (
+                    <button
+                      key={l.key}
+                      type="button"
+                      onClick={() => setActiveLever(l.key)}
+                      className={cn(
+                        "text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 transition-colors",
+                        activeLever === l.key
+                          ? "border-b-2 border-[#C8102E] text-white font-bold"
+                          : "text-white/50 hover:text-white"
+                      )}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+                <h3 className="font-display text-2xl font-bold text-white pt-1">
+                  {currentLever.headline}
+                </h3>
+                <p className="text-sm leading-relaxed text-white/70">
+                  {currentLever.subtext}
+                </p>
+              </div>
+            </div>
           </div>
-        </div>
+        </SpotlightCard>
       </div>
     </section>
   );

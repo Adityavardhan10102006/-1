@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { EVENT_CONFIG } from "@/config/event";
+import { cn } from "@/lib/utils";
 
 interface TimeLeft {
   days: number;
@@ -26,7 +27,11 @@ function calculateTimeLeft(): TimeLeft {
   };
 }
 
-export function CountdownTimer() {
+export function CountdownTimer({
+  variant = "dark",
+}: {
+  variant?: "dark" | "light";
+}) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calculateTimeLeft());
 
   useEffect(() => {
@@ -54,7 +59,7 @@ export function CountdownTimer() {
 
   return (
     <div
-      className="inline-flex items-baseline gap-3 sm:gap-4 font-display tabular-nums"
+      className="inline-flex items-baseline gap-2.5 sm:gap-3.5 font-display tabular-nums"
       aria-label="Countdown to 6 January 2027"
     >
       {units.map((u, idx) => (
@@ -62,11 +67,19 @@ export function CountdownTimer() {
           <div className="flex items-baseline gap-1">
             <span
               suppressHydrationWarning
-              className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]"
+              className={cn(
+                "text-2xl sm:text-3xl font-bold tracking-tight",
+                variant === "dark" ? "text-white" : "text-[#111111]"
+              )}
             >
               {u.value}
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#777777]">
+            <span
+              className={cn(
+                "text-[10px] font-bold uppercase tracking-[0.2em]",
+                variant === "dark" ? "text-white/50" : "text-[#777777]"
+              )}
+            >
               {u.label}
             </span>
           </div>
