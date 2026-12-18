@@ -213,7 +213,9 @@ export default function TeamSummaryPage() {
               {overview.remainingSlots > 0 && (
                 <div className="flex justify-end">
                   <Link
-                    href="/register"
+                    href={`/register?ref=${encodeURIComponent(
+                      overview.team.teamReferenceId
+                    )}`}
                     className="inline-flex items-center gap-2 bg-[#C8102E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#A50E26] transition-colors"
                   >
                     Join This Team ({overview.remainingSlots} slots available)

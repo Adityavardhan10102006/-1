@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 
 const DAYS = [
   {
@@ -56,30 +57,33 @@ export function SectionSchedule() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.45, delay: idx * 0.1 }}
-              className="border border-[#E5E5E5] bg-[#FFFFFF] p-8 sm:p-10"
             >
-              <div className="border-b border-[#E5E5E5] pb-6">
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#C8102E]">
-                  {block.day}
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-bold text-[#111111]">
-                  {block.subtitle}
-                </h3>
-              </div>
+              <SpotlightCard className="p-8 sm:p-10 h-full">
+                <div className="border-b border-[#E5E5E5] pb-6">
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#C8102E]">
+                    {block.day}
+                  </p>
+                  <h3 className="mt-2 font-display text-2xl font-bold text-[#111111]">
+                    {block.subtitle}
+                  </h3>
+                </div>
 
-              <ol className="divide-y divide-[#E5E5E5] mt-2">
-                {block.events.map((item, i) => (
-                  <li
-                    key={item}
-                    className="py-4 flex items-baseline gap-5 text-sm sm:text-base text-[#111111]"
-                  >
-                    <span className="font-mono text-xs font-bold text-[#C8102E]">
-                      0{i + 1}
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ol>
+                <ol className="divide-y divide-[#E5E5E5] mt-2">
+                  {block.events.map((item, i) => (
+                    <li
+                      key={item}
+                      className="py-4 flex items-baseline gap-5 text-sm sm:text-base text-[#111111] group"
+                    >
+                      <span className="font-mono text-xs font-bold text-[#C8102E] transition-transform group-hover:translate-x-0.5">
+                        0{i + 1}
+                      </span>
+                      <span className="group-hover:text-[#111111] transition-colors">
+                        {item}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </SpotlightCard>
             </motion.div>
           ))}
         </div>

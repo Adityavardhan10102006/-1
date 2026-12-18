@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -44,6 +44,27 @@ export default function RegisterPage() {
     participant: ParticipantDocument;
     team: TeamDocument;
   } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const refParam = params.get("ref");
+    if (refParam) {
+      const normalized = refParam.trim().toUpperCase();
+      setMode("join");
+      setJoinRefInput(normalized);
+      setValidatingTeam(true);
+      teamService
+        .validateTeamReference(normalized)
+        .then((team) => setValidatedTeam(team))
+        .catch((err) =>
+          setError(
+            err instanceof Error ? err.message : "Invalid Team Reference ID."
+          )
+        )
+        .finally(() => setValidatingTeam(false));
+    }
+  }, []);
 
   const handleModeSwitch = (next: Mode) => {
     setMode(next);

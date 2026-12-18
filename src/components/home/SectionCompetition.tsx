@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 
 const JOURNEY_STEPS = [
   {
@@ -60,17 +61,21 @@ export function SectionCompetition() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="border border-[#E5E5E5] bg-[#F7F7F7] p-6 space-y-3"
             >
-              <span className="font-mono text-xs font-bold text-[#C8102E]">
-                STEP {item.step}
-              </span>
-              <h3 className="font-display text-lg font-bold text-[#111111]">
-                {item.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-[#777777]">
-                {item.desc}
-              </p>
+              <SpotlightCard className="bg-[#F7F7F7] p-6 h-full space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#C8102E]">
+                    STEP {item.step}
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E]" />
+                </div>
+                <h3 className="font-display text-lg font-bold text-[#111111]">
+                  {item.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-[#777777]">
+                  {item.desc}
+                </p>
+              </SpotlightCard>
             </motion.div>
           ))}
         </div>
@@ -84,7 +89,7 @@ export function SectionCompetition() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="border-r border-b border-[#E5E5E5] p-8 sm:p-10 bg-[#FFFFFF]"
+              className="border-r border-b border-[#E5E5E5] p-8 sm:p-10 bg-[#FFFFFF] hover:bg-[#FAFAFA] transition-colors"
             >
               <div className="font-display text-5xl sm:text-6xl font-bold tracking-tight text-[#C8102E]">
                 <AnimatedCounter target={stat.value} suffix={stat.suffix} />

@@ -3,14 +3,38 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { EVENT_CONFIG } from "@/config/event";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
+
+const PRIZE_PERKS = [
+  {
+    code: "01",
+    title: "Certificates",
+    desc: "Certificates for every participant.",
+  },
+  {
+    code: "02",
+    title: "Networking",
+    desc: "Networking opportunities across colleges.",
+  },
+  {
+    code: "03",
+    title: "Industry Panels",
+    desc: "Interaction with invited speakers and panellists.",
+  },
+  {
+    code: "04",
+    title: "Executive Edge",
+    desc: "Practical business decision-making experience.",
+  },
+];
 
 export function SectionPrize() {
   return (
     <section
       id="prizes"
-      className="bg-[#FFFFFF] py-24 sm:py-36 border-b border-[#E5E5E5]"
+      className="bg-[#FFFFFF] py-24 sm:py-36 border-b border-[#E5E5E5] relative overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-4">
             <span className="text-xs font-mono font-bold uppercase tracking-[0.24em] text-[#C8102E]">
@@ -37,11 +61,23 @@ export function SectionPrize() {
               {EVENT_CONFIG.prizePool.note}
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-t border-[#E5E5E5] pt-8 text-sm font-medium text-[#111111]">
-              <p>Certificates for every participant.</p>
-              <p>Networking opportunities.</p>
-              <p>Interaction with invited speakers and panellists.</p>
-              <p>Practical business decision-making experience.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-t border-[#E5E5E5] pt-8">
+              {PRIZE_PERKS.map((perk) => (
+                <SpotlightCard
+                  key={perk.code}
+                  className="bg-[#F7F7F7] p-5 space-y-2"
+                >
+                  <span className="font-mono text-[10px] font-bold text-[#C8102E]">
+                    {perk.code}
+                  </span>
+                  <p className="font-display text-sm font-bold text-[#111111]">
+                    {perk.title}
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#777777]">
+                    {perk.desc}
+                  </p>
+                </SpotlightCard>
+              ))}
             </div>
           </motion.div>
         </div>

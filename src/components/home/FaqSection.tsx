@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
 import { EVENT_CONFIG } from "@/config/event";
 
@@ -74,11 +75,21 @@ export function FaqSection() {
                       <Plus className="h-4 w-4 shrink-0 text-[#777777] group-hover:text-[#C8102E] transition" />
                     )}
                   </button>
-                  {isOpen && (
-                    <div className="pb-6 pr-8 text-sm sm:text-base leading-relaxed text-[#777777]">
-                      {item.a}
-                    </div>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: "easeInOut" }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pb-6 pr-8 text-sm sm:text-base leading-relaxed text-[#777777]">
+                          {item.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
